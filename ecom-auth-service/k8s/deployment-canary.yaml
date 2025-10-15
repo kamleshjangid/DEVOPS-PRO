@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+      - name: auth
+        image: ghcr.io/<owner>/ecom-auth-service:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service-canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: auth-service
+        track: canary
+    spec:
+      containers:
+      - name: auth
+        image: ghcr.io/<owner>/ecom-auth-service:canary
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+spec:
+  selector:
+    app: auth-service
+  ports:
+    - port: 80
+      targetPort: 3000
